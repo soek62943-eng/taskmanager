@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Task Tracker</h1>
+            <p class="subtitle">Spring Boot + HTML &amp; CSS</p>
+        </header>
+
+        <form id="task-form" class="task-form">
+            <input
+                type="text"
+                id="task-input"
+                placeholder="Enter a new task..."
+                autocomplete="off"
+                required
+            >
+            <button type="submit" class="btn btn-add">Add Task</button>
+        </form>
+
+        <div class="stats" id="stats">0 of 0 completed</div>
+
+        <ul id="task-list" class="task-list"></ul>
+    </main>
+
+    <script>
+        const form = document.getElementById("task-form");
+        const input = document.getElementById("task-input");
+        const list = document.getElementById("task-list");
+        const stats = document.getElementById("stats");
+
+        async function loadTasks() {
+            const res = await fetch("/api/tasks");
+            const tasks = await res.json();
+            renderTasks(tasks);
+        }
+
+        function renderTasks(tasks) {
+            list.innerHTML = "";
+            const doneCount = tasks.filter(t => t.completed).length;
+            stats.textContent = ${doneCount} of ${tasks.length} completed;
+
+            tasks.forEach(task => {
+                const li = document.createElement("li");
+                li.className = task-item ${task.completed ? "completed" : ""};
+
+                const left = document.createElement("div");
+                left.className = "task-left";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.completed;
+                checkbox.addEventListener("change", () => toggleTask(task.id));
+
+                const titleSpan = document.createElement("span");
+                titleSpan.className = "task-title";
+                titleSpan.textContent = task.title;
+
+                left.appendChild(checkbox);
+                left.appendChild(titleSpan);
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn btn-delete";
+                delBtn.textContent = "Delete";
+                delBtn.addEventListener("click", () => deleteTask(task.id));
+
+                li.appendChild(left);
+                li.appendChild(delBtn);
+                list.appendChild(li);
+            });
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const title = input.value.trim();
+            if (!title) return;
+
+            await fetch("/api/tasks", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title })
+            });
+
+            input.value = "";
+            loadTasks();
+        });
+
+        async function toggleTask(id) {
+            await fetch(/api/tasks/${id}, { method: "PUT" });
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(/api/tasks/${id}, { method: "DELETE" });
+            loadTasks();
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
