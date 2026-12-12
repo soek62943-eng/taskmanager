@@ -1,11 +1,11 @@
-​FROM eclipse-temurin:17-jdk-alpine AS build
+FROM eclipse-temurin:17-jdk-alpine AS build
 WORKDIR /app
 
-COPY pom.xml mvnw ./
-COPY .mvn .mvn
+COPY taskmanager/pom.xml taskmanager/mvnw ./
+COPY taskmanager/.mvn .mvn
 RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
-COPY src ./src
+COPY taskmanager/src ./src
 RUN ./mvnw package -DskipTests -B
 
 FROM eclipse-temurin:17-jre-alpine
